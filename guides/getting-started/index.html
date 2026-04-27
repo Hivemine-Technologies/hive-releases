@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" id="oranda" class="hacker">
+  <head>
+    <title>hive</title>
+    
+      <meta property="og:url" content="https://hivemine-technologies.github.io/hive-releases/" />
+    
+    
+      <link rel="icon" href="/hive-releases/favicon.ico" />
+    
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+      <meta name="description" content="Agent orchestration TUI for story-to-PR automation." />
+      <meta property="og:description" content="Agent orchestration TUI for story-to-PR automation." />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="hive" />
+    
+    
+      <meta property="og:image:alt" content="hive — agent orchestration TUI" />
+    
+    
+      <meta name="twitter:creator" content="@hivemine" />
+      <meta name="twitter:site" content="@hivemine" />
+    
+    <meta http-equiv="Permissions-Policy" content="interest-cohort=()" />
+    <link rel="stylesheet" href="/hive-releases/oranda-v0.6.1.css" />
+    
+    
+  </head>
+  <body>
+    <div class="container">
+      <div class="page-body">
+        
+          <div class="repo_banner">
+            <a href="https://github.com/Hivemine-Technologies/hive-releases">
+              <div class="github-icon" aria-hidden="true"></div>
+              Check out our GitHub!
+            </a>
+          </div>
+        
+
+        <main>
+          <header>
+            
+            <h1 class="title">hive</h1>
+            
+  <nav class="nav">
+    <ul>
+      <li><a href="/hive-releases/">Home</a></li>
+
+      
+        
+          <li><a href="/hive-releases/guides/getting-started/">Getting started</a></li>
+        
+          <li><a href="/hive-releases/guides/tui-guide/">The TUI</a></li>
+        
+          <li><a href="/hive-releases/guides/configuration/">Configuration</a></li>
+        
+          <li><a href="/hive-releases/guides/phase-pipeline/">Phase pipeline</a></li>
+        
+          <li><a href="/hive-releases/guides/cli-reference/">CLI reference</a></li>
+        
+      
+
+      
+        <li><a href="/hive-releases/artifacts/">Install</a></li>
+      
+
+      
+
+      
+
+      
+        <li><a href="/hive-releases/changelog/">Changelog</a></li>
+      
+    </ul>
+  </nav>
+
+          </header>
+
+          
+  
+    <h1>Getting started</h1>
+<p>Hive is a TUI that orchestrates AI coding agents through a complete story-to-PR pipeline. Point it at a tracker, pick an issue, and walk away — Hive creates an isolated git worktree, runs an agent through audit → implement → review → PR phases, polls CI, handles bot review comments, and pushes follow-ups, all while you watch logs stream in or monitor cost in another tab.</p>
+<p>This guide gets you from zero to your first story in about 15 minutes.</p>
+<h2>Install</h2>
+<pre style="background-color:#263238;"><span style="color:#82aaff;">brew install Hivemine-Technologies/tap/hive
+</span></pre>
+
+<p>For Linux (x86_64), grab the tarball from the <a href="https://github.com/Hivemine-Technologies/hive-releases/releases/latest" rel="noopener noreferrer">latest release</a> and put <code>hive</code> on your PATH.</p>
+<h2>Prerequisites</h2>
+<p>Hive shells out to a few things that need to be installed and authenticated already:</p>
+<ul>
+<li><strong><code>git</code></strong> — used to manage worktrees per story.</li>
+<li><strong><code>gh</code></strong> (GitHub CLI) — Hive uses your existing GitHub auth. Run <code>gh auth status</code> to confirm you're signed in. Required env: <code>GITHUB_TOKEN</code> or <code>GH_TOKEN</code>.</li>
+<li><strong>An agent CLI for whichever backend you'll use.</strong> <code>claude</code> for Claude, <code>codex-acp</code> for OpenAI Codex, <code>gemini</code> for Gemini. Hive supports REST API backends too if you'd rather not run a CLI subprocess.</li>
+<li><strong>A tracker API token.</strong> <code>LINEAR_API_KEY</code> for Linear, or <code>JIRA_API_TOKEN</code> + <code>JIRA_EMAIL</code> for Jira.</li>
+</ul>
+<p>If you're sending notifications, set <code>HIVE_DISCORD_WEBHOOK</code> (or <code>HIVE_SLACK_WEBHOOK</code>).</p>
+<h2><code>hive init</code></h2>
+<p><code>hive init</code> is an interactive wizard that drops a project config under <code>~/.config/hive/projects/&lt;name&gt;/project.toml</code> plus a global <code>~/.config/hive/config.toml</code> if you don't already have one. Run it from the root of the repo you want Hive to drive:</p>
+<pre style="background-color:#263238;"><span style="color:#82aaff;">cd path/to/your/repo
+</span><span style="color:#82aaff;">hive init
+</span></pre>
+
+<p>The wizard walks through:</p>
+<ol>
+<li><strong>Project name</strong> — auto-detected from the directory; press Enter to accept.</li>
+<li><strong>Repository path</strong> — usually fine to accept the default.</li>
+<li><strong>Worktree directory</strong> — where Hive will put per-story worktrees. Default: <code>.worktrees/</code>. Add it to your <code>.gitignore</code>.</li>
+<li><strong>Issue tracker</strong> — <code>linear</code> or <code>jira</code>.</li>
+<li><strong>Status mapping</strong> — Hive needs to know what your tracker calls "Todo", "In Progress", "In Review", and "Done". You can pass multiple comma-separated names if your tracker has more than one ready or done status.</li>
+<li><strong>Tracker filters</strong> — Linear: team key. Jira: project key, team field, optionally a raw JQL override.</li>
+<li><strong>GitHub repo</strong> — auto-detected from the <code>origin</code> remote.</li>
+<li><strong>Default branch</strong> — <code>main</code> is the default.</li>
+<li><strong>Notifier</strong> — <code>discord</code>, <code>slack</code>, or <code>none</code>.</li>
+<li><strong>Worktree setup command</strong> — optional script Hive runs in each new worktree before agents start (e.g. <code>mise install</code> or <code>pnpm install</code>).</li>
+<li><strong>Per-story budget</strong> — optional dollar cap. When a run hits it, Hive pauses and asks for human approval to continue.</li>
+<li><strong>Phase toggles</strong> — Hive offers to enable/disable each phase, and to set manual approval gates (Hive pauses after that phase and waits for you to approve).</li>
+</ol>
+<p>When the wizard finishes you'll have a complete config. You can re-run it any time with <code>hive configure</code>, or edit <code>project.toml</code> directly.</p>
+<h2>Launching the TUI</h2>
+<pre style="background-color:#263238;"><span style="color:#82aaff;">hive
+</span></pre>
+
+<p>This opens the TUI in your terminal. Six tabs across the top: <strong>Agents</strong>, <strong>Stories</strong>, <strong>Worktrees</strong>, <strong>Config</strong>, <strong>Usage</strong>, <strong>Burndown</strong>. Press <code>1</code>–<code>6</code> to switch, or <code>?</code> for the help overlay. <code>q</code> quits — agents already running will keep running in the background and you can re-attach by relaunching <code>hive</code>.</p>
+<h2>Running your first story</h2>
+<ol>
+<li>Press <code>2</code> to switch to the <strong>Stories</strong> tab. Hive fetches issues from your tracker that match the "ready" status(es) you configured. They'll be in a sortable, filterable table.</li>
+<li>Use <code>j</code>/<code>k</code> (or arrow keys) to highlight one. The right-hand panel shows the issue's full description, labels, and any linked issues.</li>
+<li>Press <code>Enter</code>. Hive creates a worktree, transitions the issue's tracker status to "In Progress", and starts the pipeline.</li>
+<li>Switch to the <strong>Agents</strong> tab (<code>1</code>). Your story will appear in the sidebar. Highlight it to see the agent log streaming in the right pane.</li>
+</ol>
+<p>That's it. Walk away, come back in 15–60 minutes, and the story will either be PR-raised, merged, or in <code>NeedsAttention</code> waiting for you. Phase progress is visible at a glance in the Agents sidebar.</p>
+<h2>Where to go next</h2>
+<ul>
+<li><strong><a href="../tui-guide/" rel="noopener noreferrer">The TUI</a></strong> — complete keybinding reference and what each tab does.</li>
+<li><strong><a href="../configuration/" rel="noopener noreferrer">Configuration</a></strong> — global vs project config, runner backends, env vars, all the knobs.</li>
+<li><strong><a href="../phase-pipeline/" rel="noopener noreferrer">The phase pipeline</a></strong> — what each phase does, retry behavior, manual gates.</li>
+<li><strong><a href="../cli-reference/" rel="noopener noreferrer">CLI reference</a></strong> — <code>init</code>, <code>configure</code>, <code>status</code>, <code>adopt</code>, <code>reset</code>.</li>
+</ul>
+
+  
+
+        </main>
+      </div>
+
+      <footer>
+        
+          <a href="https://github.com/Hivemine-Technologies/hive-releases"><div class="github-icon" aria-hidden="true"></div></a>
+        
+        <span>
+          hive, LicenseRef-Proprietary
+        </span>
+      </footer>
+    </div>
+
+    
+    
+
+    
+  </body>
+</html>

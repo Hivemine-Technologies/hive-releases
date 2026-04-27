@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" id="oranda" class="hacker">
+  <head>
+    <title>hive</title>
+    
+      <meta property="og:url" content="https://hivemine-technologies.github.io/hive-releases/" />
+    
+    
+      <link rel="icon" href="/hive-releases/favicon.ico" />
+    
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+      <meta name="description" content="Agent orchestration TUI for story-to-PR automation." />
+      <meta property="og:description" content="Agent orchestration TUI for story-to-PR automation." />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="hive" />
+    
+    
+      <meta property="og:image:alt" content="hive — agent orchestration TUI" />
+    
+    
+      <meta name="twitter:creator" content="@hivemine" />
+      <meta name="twitter:site" content="@hivemine" />
+    
+    <meta http-equiv="Permissions-Policy" content="interest-cohort=()" />
+    <link rel="stylesheet" href="/hive-releases/oranda-v0.6.1.css" />
+    
+    
+  </head>
+  <body>
+    <div class="container">
+      <div class="page-body">
+        
+          <div class="repo_banner">
+            <a href="https://github.com/Hivemine-Technologies/hive-releases">
+              <div class="github-icon" aria-hidden="true"></div>
+              Check out our GitHub!
+            </a>
+          </div>
+        
+
+        <main>
+          <header>
+            
+            <h1 class="title">hive</h1>
+            
+  <nav class="nav">
+    <ul>
+      <li><a href="/hive-releases/">Home</a></li>
+
+      
+        
+          <li><a href="/hive-releases/guides/getting-started/">Getting started</a></li>
+        
+          <li><a href="/hive-releases/guides/tui-guide/">The TUI</a></li>
+        
+          <li><a href="/hive-releases/guides/configuration/">Configuration</a></li>
+        
+          <li><a href="/hive-releases/guides/phase-pipeline/">Phase pipeline</a></li>
+        
+          <li><a href="/hive-releases/guides/cli-reference/">CLI reference</a></li>
+        
+      
+
+      
+        <li><a href="/hive-releases/artifacts/">Install</a></li>
+      
+
+      
+
+      
+
+      
+        <li><a href="/hive-releases/changelog/">Changelog</a></li>
+      
+    </ul>
+  </nav>
+
+          </header>
+
+          
+  
+    <h1>CLI reference</h1>
+<p>Hive is a TUI. The CLI subcommands exist only for bootstrapping a project, diagnosing a stuck state, or recovering from something the TUI can't help with.</p>
+<h2><code>hive</code></h2>
+<p>No subcommand → launches the TUI. Loads the project config from the current directory (or pass <code>--project &lt;name&gt;</code> to pick by name).</p>
+<h2><code>hive init</code></h2>
+<p>Interactive setup wizard. Run from inside the repo you want Hive to drive. Walks through tracker selection, status mapping, GitHub repo detection, runner choices, phase toggles, and budget. Produces:</p>
+<ul>
+<li><code>~/.config/hive/projects/&lt;name&gt;/project.toml</code> — per-project config</li>
+<li><code>~/.config/hive/config.toml</code> — global config (only if it doesn't already exist; otherwise reuses)</li>
+</ul>
+<p>Re-run any time to set up a new project, or use <code>configure</code> to edit an existing one.</p>
+<h2><code>hive configure</code></h2>
+<p>Re-runs the wizard against an existing project, pre-filling answers from the current <code>project.toml</code>. Use this when you want to walk through the questions again rather than edit TOML by hand.</p>
+<h2><code>hive status</code></h2>
+<p>Prints a table of all active runs across all projects (or the current project if there's only one). Columns: issue ID, title, current phase, status, cost, duration. Useful when:</p>
+<ul>
+<li>You want a one-line summary without launching the TUI.</li>
+<li>You're scripting something, e.g. <code>hive status | grep NeedsAttention</code>.</li>
+</ul>
+<h2><code>hive adopt</code></h2>
+<p>Inject an existing branch + worktree into the pipeline at a specific phase. Use this when:</p>
+<ul>
+<li>You started something manually and want Hive to take over from a midpoint.</li>
+<li>A previous Hive run crashed and the state record is gone but the worktree and PR are still there.</li>
+</ul>
+<pre style="background-color:#263238;"><span style="color:#82aaff;">hive adopt</span><span style="color:#89ddff;"> --</span><span style="color:#f78c6c;">issue</span><span style="color:#82aaff;"> ENG-123</span><span style="color:#89ddff;"> --</span><span style="color:#f78c6c;">branch</span><span style="color:#82aaff;"> feat/eng-123-thing</span><span style="color:#89ddff;"> --</span><span style="color:#f78c6c;">phase</span><span style="color:#82aaff;"> pr-watch</span><span style="color:#89ddff;"> --</span><span style="color:#f78c6c;">pr</span><span style="color:#82aaff;"> 456
+</span></pre>
+
+<p><code>--pr</code> is required for phases that need an existing PR (<code>ci-watch</code>, <code>bot-reviews</code>, <code>pr-watch</code>, <code>handoff</code>).</p>
+<h2><code>hive reset</code></h2>
+<p>Fully clean a story: tears down the worktree, deletes local and remote branches, archives the state record, and clears logs. After this, the issue is available for a fresh pickup on the next Stories-tab refresh.</p>
+<pre style="background-color:#263238;"><span style="color:#82aaff;">hive reset</span><span style="color:#89ddff;"> --</span><span style="color:#f78c6c;">issue</span><span style="color:#82aaff;"> ENG-123
+</span></pre>
+
+<p>TUI equivalent: <code>1</code>, highlight the run, <code>X</code>, <code>y</code>. The CLI version exists for cases where the TUI can't open (corrupted state, missing config, headless environment).</p>
+
+  
+
+        </main>
+      </div>
+
+      <footer>
+        
+          <a href="https://github.com/Hivemine-Technologies/hive-releases"><div class="github-icon" aria-hidden="true"></div></a>
+        
+        <span>
+          hive, LicenseRef-Proprietary
+        </span>
+      </footer>
+    </div>
+
+    
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" id="oranda" class="hacker">
+  <head>
+    <title>hive</title>
+    
+      <meta property="og:url" content="https://hivemine-technologies.github.io/hive-releases/" />
+    
+    
+      <link rel="icon" href="/hive-releases/favicon.ico" />
+    
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+      <meta name="description" content="Agent orchestration TUI for story-to-PR automation." />
+      <meta property="og:description" content="Agent orchestration TUI for story-to-PR automation." />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="hive" />
+    
+    
+      <meta property="og:image:alt" content="hive — agent orchestration TUI" />
+    
+    
+      <meta name="twitter:creator" content="@hivemine" />
+      <meta name="twitter:site" content="@hivemine" />
+    
+    <meta http-equiv="Permissions-Policy" content="interest-cohort=()" />
+    <link rel="stylesheet" href="/hive-releases/oranda-v0.6.1.css" />
+    
+    
+  </head>
+  <body>
+    <div class="container">
+      <div class="page-body">
+        
+          <div class="repo_banner">
+            <a href="https://github.com/Hivemine-Technologies/hive-releases">
+              <div class="github-icon" aria-hidden="true"></div>
+              Check out our GitHub!
+            </a>
+          </div>
+        
+
+        <main>
+          <header>
+            
+            <h1 class="title">hive</h1>
+            
+  <nav class="nav">
+    <ul>
+      <li><a href="/hive-releases/">Home</a></li>
+
+      
+        
+          <li><a href="/hive-releases/guides/getting-started/">Getting started</a></li>
+        
+          <li><a href="/hive-releases/guides/tui-guide/">The TUI</a></li>
+        
+          <li><a href="/hive-releases/guides/configuration/">Configuration</a></li>
+        
+          <li><a href="/hive-releases/guides/phase-pipeline/">Phase pipeline</a></li>
+        
+          <li><a href="/hive-releases/guides/cli-reference/">CLI reference</a></li>
+        
+      
+
+      
+        <li><a href="/hive-releases/artifacts/">Install</a></li>
+      
+
+      
+
+      
+
+      
+        <li><a href="/hive-releases/changelog/">Changelog</a></li>
+      
+    </ul>
+  </nav>
+
+          </header>
+
+          
+  
+    <h1>The phase pipeline</h1>
+<p>Every story Hive picks up walks through a sequence of phases. Each phase is one of three kinds:</p>
+<ul>
+<li><strong>Agent phase</strong> — spawns an agent subprocess with a tailored prompt, streams output, captures token usage and cost.</li>
+<li><strong>Direct phase</strong> — performs a GitHub API call (raise the PR, hand off the branch). No agent involved.</li>
+<li><strong>Polling phase</strong> — polls GitHub on an interval, possibly spawning fix agents when something is wrong.</li>
+</ul>
+<p>The default order:</p>
+<pre style="background-color:#263238;"><span style="color:#eeffff;">Queued → Audit → Understand → Implement → SelfReview → CrossReview
+</span><span style="color:#eeffff;">       → RaisePr → CiWatch → BotReviews → FollowUps → Handoff → PrWatch → Complete
+</span></pre>
+
+<p>Failed agent phases retry up to <code>max_attempts</code> (configurable per phase, default 1; <code>self-review</code> defaults to 3). Hitting the cap escalates the run to <code>NeedsAttention</code>, which surfaces in the Agents tab and stops further progression until you intervene.</p>
+<p>Any phase can be disabled via <code>[phases.&lt;key&gt;] enabled = false</code>. The orchestrator's <code>next_enabled_phase</code> skips disabled ones, so you can run a minimal pipeline (e.g. just <code>Implement → RaisePr → PrWatch</code>) if you don't trust the rest of it yet.</p>
+<h2>Phase reference</h2>
+<h3>Audit</h3>
+<p><strong>Agent phase.</strong> A short reconnaissance pass — the agent reads the issue, scans the relevant areas of the codebase, and writes a brief audit report. <strong>No code changes.</strong> The point is to catch issues with the spec before sinking budget into Implement. Default: cheap model (Haiku, Flash).</p>
+<h3>Understand</h3>
+<p><strong>Agent phase.</strong> Builds context: the agent reads the codebase areas the audit pointed at, sketches the current behavior, and writes a plan for the change. Still <strong>no code changes</strong>. Builds the prompt context that Implement consumes.</p>
+<h3>Implement</h3>
+<p><strong>Agent phase.</strong> The actual code change. The agent works in the worktree, runs the project's verification command (e.g. <code>cargo build &amp;&amp; cargo test</code>), and commits using conventional format (<code>feat(&lt;issue_id&gt;): description</code>). Default: the strongest model you've configured.</p>
+<h3>SelfReview</h3>
+<p><strong>Agent phase.</strong> The implementer reviews its own diff with a fresh prompt and a critical eye. Often catches its own bugs. Defaults to 3 retries — if SelfReview surfaces issues, the loop kicks back into Implement to fix them.</p>
+<h3>CrossReview</h3>
+<p><strong>Agent phase.</strong> A <em>different</em> agent backend reviews the diff. Configure it to use a different model lab (Claude implementing → OpenAI cross-reviewing, or vice versa) for the cleanest signal. Hive logs a warning if both are the same lab.</p>
+<h3>RaisePr</h3>
+<p><strong>Direct phase.</strong> Calls the GitHub API to push the branch and create the PR. Generates the PR title and description from the issue and the commits. Fires the <code>PrRaised</code> notification.</p>
+<h3>CiWatch</h3>
+<p><strong>Polling phase.</strong> Polls the PR's check runs on an interval. If CI fails, spawns a fix agent with the failure context, lets it patch and force-push, then resumes polling. Default <code>max_attempts = 3</code> — exceeding it fires <code>CiFailedMaxRetries</code> and escalates to <code>NeedsAttention</code>.</p>
+<h3>BotReviews</h3>
+<p><strong>Polling phase.</strong> Polls for review comments from review bots (CodeRabbit, etc.). When new comments appear, spawns a fix agent with the comments threaded into context, lets it address them, force-pushes, then resolves the comment threads via GraphQL. The seen-comment-ID set persists across PrWatch bounces so you don't fix the same comment twice.</p>
+<h3>FollowUps</h3>
+<p><strong>Agent phase.</strong> A final scan for anything the previous phases queued up — TODO comments tagged for follow-up, deferred refactors, etc. Often a no-op.</p>
+<h3>Handoff</h3>
+<p><strong>Direct phase.</strong> Transitions the tracker issue's status to "In Review" and posts a comment with the PR link. The story is now ready for human review.</p>
+<h3>PrWatch</h3>
+<p><strong>Polling phase.</strong> Polls the PR every 5 minutes (configurable via <code>poll_interval</code>). Three things it does:</p>
+<ol>
+<li><strong>Detects merge conflicts</strong> (<code>mergeable: false</code>). Attempts a clean <code>git rebase</code> first; if conflicts, spawns an agent to resolve them, then force-pushes with <code>--force-with-lease</code>.</li>
+<li><strong>Watches for new bot review comments</strong> that arrived after Handoff. Bounces back into BotReviews if any are seen.</li>
+<li><strong>Detects merge or close.</strong> When the PR is merged or closed, fires <code>StoryComplete</code>, transitions the tracker issue to Done, and tears down the worktree.</li>
+</ol>
+<h2>Manual gates</h2>
+<p>Set <code>manual_approval = true</code> on any phase to pause the run after it completes successfully. The Agents tab shows a <code>▶ Awaiting approval</code> indicator. Press <code>A</code> to advance, or do whatever inspection you want first (look at the diff, run the worktree manually, eyeball the cross-review report, etc.).</p>
+<p>Most useful for:</p>
+<ul>
+<li><strong><code>implement</code></strong> — eyeball the diff before SelfReview spends more on it.</li>
+<li><strong><code>cross-review</code></strong> — read the report; decide whether to send it back through Implement.</li>
+<li><strong><code>raise-pr</code></strong> — don't open a PR until you've signed off.</li>
+</ul>
+<h2>Retries and <code>NeedsAttention</code></h2>
+<p>Each phase has <code>max_attempts</code> (default 1, <code>self-review</code> default 3). Retries reset transient state. When the cap is hit, the run transitions to <code>NeedsAttention { reason }</code>, which is visible in the Agents sidebar.</p>
+<p>From the Agents tab on a <code>NeedsAttention</code> run:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>R</code></td>
+<td>Retry from the failed phase, with an optional resume context message you type in</td>
+</tr>
+<tr>
+<td><code>X</code></td>
+<td>Full reset (worktree, branches, state)</td>
+</tr>
+<tr>
+<td><code>B</code></td>
+<td>Release back to the queue</td>
+</tr>
+<tr>
+<td><code>D</code></td>
+<td>Dismiss from the sidebar (silent — doesn't change underlying state)</td>
+</tr>
+</tbody>
+</table>
+<h2>Adopting a story mid-pipeline</h2>
+<p>If a previous Hive run crashed and the worktree + PR are still around, or if you started something manually and want Hive to take over from a checkpoint, use <code>hive adopt</code> to inject it back into the pipeline at the right phase. See the <a href="../cli-reference/#hive-adopt" rel="noopener noreferrer">CLI reference</a>.</p>
+
+  
+
+        </main>
+      </div>
+
+      <footer>
+        
+          <a href="https://github.com/Hivemine-Technologies/hive-releases"><div class="github-icon" aria-hidden="true"></div></a>
+        
+        <span>
+          hive, LicenseRef-Proprietary
+        </span>
+      </footer>
+    </div>
+
+    
+    
+
+    
+  </body>
+</html>

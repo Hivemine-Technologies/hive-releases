@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" id="oranda" class="hacker">
+  <head>
+    <title>hive</title>
+    
+      <meta property="og:url" content="https://hivemine-technologies.github.io/hive-releases/" />
+    
+    
+      <link rel="icon" href="/hive-releases/favicon.ico" />
+    
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+      <meta name="description" content="Agent orchestration TUI for story-to-PR automation." />
+      <meta property="og:description" content="Agent orchestration TUI for story-to-PR automation." />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="hive" />
+    
+    
+      <meta property="og:image:alt" content="hive — agent orchestration TUI" />
+    
+    
+      <meta name="twitter:creator" content="@hivemine" />
+      <meta name="twitter:site" content="@hivemine" />
+    
+    <meta http-equiv="Permissions-Policy" content="interest-cohort=()" />
+    <link rel="stylesheet" href="/hive-releases/oranda-v0.6.1.css" />
+    
+    
+  </head>
+  <body>
+    <div class="container">
+      <div class="page-body">
+        
+          <div class="repo_banner">
+            <a href="https://github.com/Hivemine-Technologies/hive-releases">
+              <div class="github-icon" aria-hidden="true"></div>
+              Check out our GitHub!
+            </a>
+          </div>
+        
+
+        <main>
+          <header>
+            
+            <h1 class="title">hive</h1>
+            
+  <nav class="nav">
+    <ul>
+      <li><a href="/hive-releases/">Home</a></li>
+
+      
+        
+          <li><a href="/hive-releases/guides/getting-started/">Getting started</a></li>
+        
+          <li><a href="/hive-releases/guides/tui-guide/">The TUI</a></li>
+        
+          <li><a href="/hive-releases/guides/configuration/">Configuration</a></li>
+        
+          <li><a href="/hive-releases/guides/phase-pipeline/">Phase pipeline</a></li>
+        
+          <li><a href="/hive-releases/guides/cli-reference/">CLI reference</a></li>
+        
+      
+
+      
+        <li><a href="/hive-releases/artifacts/">Install</a></li>
+      
+
+      
+
+      
+
+      
+        <li><a href="/hive-releases/changelog/">Changelog</a></li>
+      
+    </ul>
+  </nav>
+
+          </header>
+
+          
+  
+    <h1>The TUI</h1>
+<p>Hive is a TUI by design — every action you take on a running story (cancel, retry, approve, dismiss, reset) lives inside the interface. CLI subcommands exist only for bootstrap (<code>init</code>, <code>configure</code>) and stuck-state escape hatches (<code>status</code>, <code>adopt</code>, <code>reset</code>).</p>
+<h2>Layout</h2>
+<p>Six tabs across the top, switched with number keys. Press <code>?</code> at any time for a context-aware help overlay.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Tab</th>
+<th>What you do here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td>Agents</td>
+<td>Watch and control running stories</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Stories</td>
+<td>Pick the next issue to work on</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Worktrees</td>
+<td>Inspect and clean up git worktrees</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td>Config</td>
+<td>Edit runner / phase / tracker config in-place</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td>Usage</td>
+<td>Token cost, runner / model / phase breakdowns</td>
+</tr>
+<tr>
+<td><code>6</code></td>
+<td>Burndown</td>
+<td>Subscription quota usage charts (Claude, Codex)</td>
+</tr>
+</tbody>
+</table>
+<h2>Global keys</h2>
+<ul>
+<li><code>1</code>–<code>6</code>: switch tabs</li>
+<li><code>?</code>: toggle help overlay</li>
+<li><code>q</code>: quit (running agents keep running)</li>
+</ul>
+<h2>Agents tab</h2>
+<p>Two panes: a sidebar with all your running stories on the left, an agent log panel on the right.</p>
+<p><strong>Sidebar focus</strong> (default):</p>
+<ul>
+<li><code>j</code> / <code>k</code> / arrow keys: navigate between runs</li>
+<li><code>Tab</code>: shift focus to the log panel</li>
+<li><code>c</code>: cancel the highlighted run (kills the agent, leaves the worktree)</li>
+<li><code>R</code>: retry a failed or <code>NeedsAttention</code> run — opens a resume modal where you can add context for the next attempt</li>
+<li><code>A</code>: approve a paused phase (manual gates)</li>
+<li><code>D</code>: dismiss a completed / failed run from the sidebar</li>
+<li><code>X</code>: full reset — tear down worktree, branches, and state. Press <code>y</code> to confirm.</li>
+<li><code>B</code>: release the story back to the queue (un-claim it). Press <code>y</code> to confirm.</li>
+<li><code>o</code>: copy the worktree path to your clipboard</li>
+<li><code>r</code>: rename an adopted PR on GitHub (only available when an adopted-PR warning is shown)</li>
+<li><code>d</code>: dismiss a PR warning locally (only available when shown)</li>
+</ul>
+<p><strong>Log panel focus</strong> (<code>Tab</code> from sidebar):</p>
+<ul>
+<li><code>j</code> / <code>k</code> / arrow keys / <code>PgUp</code> / <code>PgDn</code> / <code>Ctrl+u</code> / <code>Ctrl+d</code>: scroll</li>
+<li><code>g</code> / <code>G</code>: jump to top / bottom</li>
+<li><code>Enter</code> or Space: fold / unfold a section under the cursor</li>
+<li><code>]</code> / <code>[</code>: jump to the next / previous tool invocation</li>
+<li><code>Tab</code>: return to sidebar focus</li>
+</ul>
+<h2>Stories tab</h2>
+<p>Lists issues from your tracker matching the ready status(es) you configured. Two panes: a sortable, filterable table on the left, full issue detail on the right.</p>
+<ul>
+<li><code>j</code> / <code>k</code> / arrow keys: navigate</li>
+<li><code>Enter</code>: pick the highlighted story and start the pipeline</li>
+<li><code>r</code>: refresh the list (re-fetches from the tracker)</li>
+<li><code>/</code>: enter filter mode — type to filter by ID or title</li>
+<li><code>s</code>: cycle the sort column (ID, Title, Priority, Project)</li>
+<li><code>S</code>: toggle sort direction</li>
+</ul>
+<p>Stories don't auto-pick. Hive only starts work when you press Enter on one.</p>
+<h2>Worktrees tab</h2>
+<p>Inventory of git worktrees in the configured directory.</p>
+<ul>
+<li><code>j</code> / <code>k</code> / arrow keys: navigate</li>
+<li><code>r</code>: refresh</li>
+<li><code>d</code>: delete the highlighted worktree (<code>y</code> to confirm)</li>
+<li><code>P</code>: prune orphans — worktrees whose branch was merged or whose state record is gone (<code>y</code> to confirm)</li>
+<li><code>o</code>: copy the worktree path</li>
+</ul>
+<p>This tab is where you go after a botched run or a manual cleanup. Note: <code>X</code> (reset) on the Agents tab also tears down the worktree, so you usually don't need to come here.</p>
+<h2>Config tab</h2>
+<p>Live, in-place editing of project and global config. Changes persist to disk immediately and the orchestrator picks them up via an <code>ArcSwap</code> swap — no restart needed.</p>
+<ul>
+<li><code>j</code> / <code>k</code> / arrow keys: scroll</li>
+<li><code>Enter</code>: edit the focused field</li>
+<li><code>Ctrl+r</code>: revert the field to its inherited or default value</li>
+<li><code>e</code>: open the underlying TOML file in <code>$EDITOR</code></li>
+<li><code>r</code>: reload from disk (useful after editing in <code>$EDITOR</code>)</li>
+</ul>
+<p>You can change runner backends, model names, phase toggles, manual approval gates, tracker settings, and notifier credentials from here.</p>
+<h2>Usage tab</h2>
+<p>Four time-windowed views of your token spend.</p>
+<ul>
+<li><code>u</code> / <code>r</code>: force a refresh</li>
+<li><code>w</code>: cycle the window (Lifetime → 30d → 7d → 24h)</li>
+</ul>
+<p>The view shows: total tokens, total cost, per-runner breakdown, per-model breakdown, per-phase breakdown, and per-phase reliability stats (success vs retry vs needs-attention rate).</p>
+<h2>Burndown tab</h2>
+<p>Subscription-quota burndown charts for the agent CLIs that publish them — Claude and Codex. If you're on a Claude Max subscription, you'll see your 5-hour and weekly windows here as live time-series. Updates passively as the per-family pollers receive samples. Useful for knowing whether to switch your default runner mid-week.</p>
+<h2>Common workflows</h2>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Sequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Start a story</td>
+<td><code>2</code>, find issue, <code>Enter</code>, then <code>1</code> to watch</td>
+</tr>
+<tr>
+<td>Run looks stuck</td>
+<td><code>1</code>, highlight, <code>R</code> to retry — or <code>X</code> to reset and re-pick</td>
+</tr>
+<tr>
+<td>Hopeless run, free for a coworker</td>
+<td><code>1</code>, highlight, <code>B</code>, <code>y</code></td>
+</tr>
+<tr>
+<td>Check spend before launching another</td>
+<td><code>5</code>, cycle window with <code>w</code></td>
+</tr>
+<tr>
+<td>Try a different model for cross-review</td>
+<td><code>4</code>, navigate to cross-review section, <code>Enter</code> on <code>runner</code> or <code>model</code>, type new value, <code>Enter</code></td>
+</tr>
+<tr>
+<td>Inspect a worktree manually</td>
+<td><code>1</code>, highlight run, <code>o</code> to copy path, then <code>cd &lt;paste&gt;</code> in another terminal</td>
+</tr>
+</tbody>
+</table>
+
+  
+
+        </main>
+      </div>
+
+      <footer>
+        
+          <a href="https://github.com/Hivemine-Technologies/hive-releases"><div class="github-icon" aria-hidden="true"></div></a>
+        
+        <span>
+          hive, LicenseRef-Proprietary
+        </span>
+      </footer>
+    </div>
+
+    
+    
+
+    
+  </body>
+</html>

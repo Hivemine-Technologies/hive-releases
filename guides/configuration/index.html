@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" id="oranda" class="hacker">
+  <head>
+    <title>hive</title>
+    
+      <meta property="og:url" content="https://hivemine-technologies.github.io/hive-releases/" />
+    
+    
+      <link rel="icon" href="/hive-releases/favicon.ico" />
+    
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+      <meta name="description" content="Agent orchestration TUI for story-to-PR automation." />
+      <meta property="og:description" content="Agent orchestration TUI for story-to-PR automation." />
+    
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="hive" />
+    
+    
+      <meta property="og:image:alt" content="hive — agent orchestration TUI" />
+    
+    
+      <meta name="twitter:creator" content="@hivemine" />
+      <meta name="twitter:site" content="@hivemine" />
+    
+    <meta http-equiv="Permissions-Policy" content="interest-cohort=()" />
+    <link rel="stylesheet" href="/hive-releases/oranda-v0.6.1.css" />
+    
+    
+  </head>
+  <body>
+    <div class="container">
+      <div class="page-body">
+        
+          <div class="repo_banner">
+            <a href="https://github.com/Hivemine-Technologies/hive-releases">
+              <div class="github-icon" aria-hidden="true"></div>
+              Check out our GitHub!
+            </a>
+          </div>
+        
+
+        <main>
+          <header>
+            
+            <h1 class="title">hive</h1>
+            
+  <nav class="nav">
+    <ul>
+      <li><a href="/hive-releases/">Home</a></li>
+
+      
+        
+          <li><a href="/hive-releases/guides/getting-started/">Getting started</a></li>
+        
+          <li><a href="/hive-releases/guides/tui-guide/">The TUI</a></li>
+        
+          <li><a href="/hive-releases/guides/configuration/">Configuration</a></li>
+        
+          <li><a href="/hive-releases/guides/phase-pipeline/">Phase pipeline</a></li>
+        
+          <li><a href="/hive-releases/guides/cli-reference/">CLI reference</a></li>
+        
+      
+
+      
+        <li><a href="/hive-releases/artifacts/">Install</a></li>
+      
+
+      
+
+      
+
+      
+        <li><a href="/hive-releases/changelog/">Changelog</a></li>
+      
+    </ul>
+  </nav>
+
+          </header>
+
+          
+  
+    <h1>Configuration</h1>
+<p>Hive splits config into two TOML files:</p>
+<ul>
+<li><strong>Global</strong> at <code>~/.config/hive/config.toml</code> — runner backends, tracker connections, notification webhooks. Shared across all projects.</li>
+<li><strong>Per-project</strong> at <code>~/.config/hive/projects/&lt;name&gt;/project.toml</code> — phase toggles, tracker filters (team / project / statuses), GitHub repo, worktree location, budget, post-setup commands.</li>
+</ul>
+<p>Both files are managed by <code>hive init</code> / <code>hive configure</code> and editable from the <strong>Config</strong> tab inside the TUI. You can also edit them by hand — the TUI watches for filesystem changes and reloads automatically.</p>
+<h2>The <code>env:</code> prefix</h2>
+<p>Anywhere in either file, a value prefixed with <code>env:</code> is resolved from an environment variable at runtime:</p>
+<pre style="background-color:#263238;"><span style="color:#f07178;">api_key </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:LINEAR_API_KEY</span><span style="color:#89ddff;">"
+</span></pre>
+
+<p>Use this for every secret. Don't paste tokens directly into the TOML.</p>
+<h2>Runners (global)</h2>
+<p>Hive supports multiple backends per agent CLI. Each entry under <code>[runners.&lt;name&gt;]</code> configures one. The <code>protocol</code> field selects how Hive talks to it:</p>
+<table>
+<thead>
+<tr>
+<th>Protocol</th>
+<th>Use case</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>subprocess</code></td>
+<td>Shell out to the CLI with <code>claude -p</code>, <code>gemini -p</code>, etc. Most common for Claude.</td>
+</tr>
+<tr>
+<td><code>acp</code></td>
+<td>Agent Client Protocol — JSON-RPC over stdio. Works with <code>codex-acp</code>, <code>gemini --experimental-acp</code>, etc.</td>
+</tr>
+<tr>
+<td><code>openai_api</code></td>
+<td>Direct REST to OpenAI-compatible APIs (no CLI subprocess).</td>
+</tr>
+<tr>
+<td><code>openai</code></td>
+<td>Shell out to the OpenAI / Codex CLI.</td>
+</tr>
+<tr>
+<td><code>gemini_native</code></td>
+<td>Gemini's native REST API.</td>
+</tr>
+<tr>
+<td><code>gemini_api</code></td>
+<td>Gemini API via the Gemini SDK.</td>
+</tr>
+<tr>
+<td><code>bedrock</code></td>
+<td>AWS Bedrock with SigV4 signing.</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre style="background-color:#263238;"><span style="color:#89ddff;">[runners.claude]
+</span><span style="color:#f07178;">command </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">claude</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">protocol </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">acp</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">default_model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">claude-4-7-opus</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">permission_mode </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">bypassPermissions</span><span style="color:#89ddff;">"
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[runners.openai-api]
+</span><span style="color:#f07178;">protocol </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">openai_api</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">api_key </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:OPENAI_API_KEY</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">default_model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">gpt-5.4</span><span style="color:#89ddff;">"
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[runners.bedrock]
+</span><span style="color:#f07178;">protocol </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">bedrock</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">region </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">us-east-1</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">default_model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">anthropic.claude-4-7-opus-20260301-v1:0</span><span style="color:#89ddff;">"
+</span></pre>
+
+<p>You can have multiple entries for the same backend with different settings — e.g. one Claude entry on a subscription via the CLI, another on the API for cross-review work.</p>
+<h2>Trackers (global)</h2>
+<pre style="background-color:#263238;"><span style="color:#89ddff;">[trackers.linear]
+</span><span style="color:#f07178;">api_key </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:LINEAR_API_KEY</span><span style="color:#89ddff;">"
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[trackers.jira]
+</span><span style="color:#f07178;">base_url </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">https://yourco.atlassian.net</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">api_token </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:JIRA_API_TOKEN</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">email </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:JIRA_EMAIL</span><span style="color:#89ddff;">"
+</span></pre>
+
+<p>Per-project, you choose which tracker to use and configure its filters:</p>
+<pre style="background-color:#263238;"><span style="color:#89ddff;">[tracker]
+</span><span style="color:#f07178;">kind </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">linear</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">team </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">ENG</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">ready_filter </span><span style="color:#89ddff;">= ["</span><span style="color:#c3e88d;">Todo</span><span style="color:#89ddff;">", "</span><span style="color:#c3e88d;">Ready</span><span style="color:#89ddff;">"]
+</span><span style="color:#f07178;">in_progress </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">In Progress</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">in_review </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">In Review</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">done </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">Done</span><span style="color:#89ddff;">"
+</span></pre>
+
+<p>For Jira, you can also pass a raw <code>jql</code> to override the team / status logic.</p>
+<h2>Notifications (global)</h2>
+<pre style="background-color:#263238;"><span style="color:#89ddff;">[notifications.discord]
+</span><span style="color:#f07178;">webhook_url </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:HIVE_DISCORD_WEBHOOK</span><span style="color:#89ddff;">"
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[notifications.slack]
+</span><span style="color:#f07178;">webhook_url </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:HIVE_SLACK_WEBHOOK</span><span style="color:#89ddff;">"
+</span></pre>
+
+<p>Discord / Slack notifications fire on these events:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PrRaised</code></td>
+<td>Pipeline reached <code>RaisePr</code> and a PR was opened</td>
+</tr>
+<tr>
+<td><code>StoryComplete</code></td>
+<td>PR was merged and the story is done</td>
+</tr>
+<tr>
+<td><code>NeedsAttention</code></td>
+<td>A phase exhausted its retries; run is paused for human review</td>
+</tr>
+<tr>
+<td><code>CiFailedMaxRetries</code></td>
+<td>CI failed <code>max_attempts</code> times in a row</td>
+</tr>
+</tbody>
+</table>
+<h2>Phases (per-project)</h2>
+<p>Each phase is configurable. The keys are kebab-case:</p>
+<p><code>audit</code>, <code>understand</code>, <code>implement</code>, <code>self-review</code>, <code>cross-review</code>, <code>raise-pr</code>, <code>ci-watch</code>, <code>bot-reviews</code>, <code>follow-ups</code>, <code>handoff</code>, <code>pr-watch</code></p>
+<pre style="background-color:#263238;"><span style="color:#89ddff;">[phases.audit]
+</span><span style="color:#f07178;">enabled </span><span style="color:#89ddff;">= </span><span style="color:#f78c6c;">true
+</span><span style="color:#f07178;">runner </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">claude</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">claude-4-7-haiku</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">max_attempts </span><span style="color:#89ddff;">= </span><span style="color:#f78c6c;">1
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[phases.implement]
+</span><span style="color:#f07178;">enabled </span><span style="color:#89ddff;">= </span><span style="color:#f78c6c;">true
+</span><span style="color:#f07178;">runner </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">claude</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">claude-4-7-opus</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">max_attempts </span><span style="color:#89ddff;">= </span><span style="color:#f78c6c;">1
+</span><span style="color:#f07178;">manual_approval </span><span style="color:#89ddff;">= </span><span style="color:#f78c6c;">true   </span><span style="font-style:italic;color:#546e7a;"># pause after this phase, wait for `A` in the TUI
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[phases.cross-review]
+</span><span style="color:#f07178;">enabled </span><span style="color:#89ddff;">= </span><span style="color:#f78c6c;">true
+</span><span style="color:#f07178;">runner </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">openai-api</span><span style="color:#89ddff;">"   </span><span style="font-style:italic;color:#546e7a;"># use a different lab for the cross-review
+</span><span style="color:#f07178;">model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">gpt-5.4</span><span style="color:#89ddff;">"
+</span></pre>
+
+<p>Disable a phase by setting <code>enabled = false</code>. The orchestrator skips it on phase transitions.</p>
+<p><code>manual_approval = true</code> pauses the run after the phase succeeds — the TUI shows it as awaiting approval, and you press <code>A</code> on the Agents tab to let it advance.</p>
+<p><code>max_attempts</code> defaults to 1 for most phases and 3 for <code>self-review</code>. Hitting the cap escalates to <code>NeedsAttention</code>.</p>
+<h2>Per-project knobs</h2>
+<pre style="background-color:#263238;"><span style="color:#89ddff;">[project]
+</span><span style="color:#f07178;">name </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">hive</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">repo_path </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">/Users/robbie/dev/hivemine/hive</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">worktree_dir </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">.worktrees</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">default_branch </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">master</span><span style="color:#89ddff;">"
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[github]
+</span><span style="color:#f07178;">owner </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">Hivemine-Technologies</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">repo </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">hive</span><span style="color:#89ddff;">"
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[budget]
+</span><span style="color:#f07178;">max_per_story_usd </span><span style="color:#89ddff;">= </span><span style="color:#f78c6c;">5.00   </span><span style="font-style:italic;color:#546e7a;"># optional; pauses the run when hit
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[setup]
+</span><span style="color:#f07178;">post_worktree_command </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">mise install &amp;&amp; cargo fetch</span><span style="color:#89ddff;">"
+</span></pre>
+
+<h2>Required environment variables</h2>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Required when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GITHUB_TOKEN</code> or <code>GH_TOKEN</code></td>
+<td>Always (PR creation, CI polling, bot reviews)</td>
+</tr>
+<tr>
+<td><code>LINEAR_API_KEY</code></td>
+<td>Linear tracker</td>
+</tr>
+<tr>
+<td><code>JIRA_API_TOKEN</code>, <code>JIRA_EMAIL</code></td>
+<td>Jira tracker</td>
+</tr>
+<tr>
+<td><code>HIVE_DISCORD_WEBHOOK</code></td>
+<td>Discord notifications</td>
+</tr>
+<tr>
+<td><code>HIVE_SLACK_WEBHOOK</code></td>
+<td>Slack notifications</td>
+</tr>
+<tr>
+<td>Runner-specific keys</td>
+<td>Per the <code>env:</code> references in <code>[runners.*]</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>hive init</code> checks for these and warns if any are missing.</p>
+
+  
+
+        </main>
+      </div>
+
+      <footer>
+        
+          <a href="https://github.com/Hivemine-Technologies/hive-releases"><div class="github-icon" aria-hidden="true"></div></a>
+        
+        <span>
+          hive, LicenseRef-Proprietary
+        </span>
+      </footer>
+    </div>
+
+    
+    
+
+    
+  </body>
+</html>

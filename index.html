@@ -494,6 +494,8 @@
 </span></pre>
 
 <p>See <code>hive --help</code> for the full CLI surface (<code>init</code>, <code>configure</code>, <code>status</code>, <code>adopt</code>, <code>reset</code>).</p>
+<h2>Runners</h2>
+<p>Each phase can run on a different agent backend, configured per-project. Supported runners: <strong>Claude</strong>, <strong>OpenAI / Codex</strong>, <strong>Gemini</strong> (CLI, native API, or ACP), <strong>AWS Bedrock</strong>, and <strong>Devin</strong> (<code>devin acp</code>) — billed in ACUs with live model discovery. Mix them freely, e.g. implement with Claude and cross-review with a different lab. See the <a href="guides/configuration.md" rel="noopener noreferrer">configuration guide</a>.</p>
 <h2>Status</h2>
 <p>Private. Source not publicly available; binaries published to <a href="https://github.com/Hivemine-Technologies/hive-releases" rel="noopener noreferrer">hive-releases</a> for use by Hivemine and friends.</p>
 

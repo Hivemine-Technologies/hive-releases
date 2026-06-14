@@ -133,6 +133,10 @@
 <td><code>bedrock</code></td>
 <td>AWS Bedrock with SigV4 signing.</td>
 </tr>
+<tr>
+<td><code>devin_acp</code></td>
+<td>Devin via <code>devin acp</code> (ACP over stdio). Bills in ACUs, reports the authoritative per-turn cost, and supports live model discovery.</td>
+</tr>
 </tbody>
 </table>
 <p>Example:</p>
@@ -151,9 +155,15 @@
 </span><span style="color:#f07178;">protocol </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">bedrock</span><span style="color:#89ddff;">"
 </span><span style="color:#f07178;">region </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">us-east-1</span><span style="color:#89ddff;">"
 </span><span style="color:#f07178;">default_model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">anthropic.claude-4-7-opus-20260301-v1:0</span><span style="color:#89ddff;">"
+</span><span style="color:#eeffff;">
+</span><span style="color:#89ddff;">[runners.devin]
+</span><span style="color:#f07178;">command </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">devin</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">protocol </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">devin_acp</span><span style="color:#89ddff;">"
+</span><span style="color:#f07178;">default_model </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">swe-1-6</span><span style="color:#89ddff;">"
 </span></pre>
 
 <p>You can have multiple entries for the same backend with different settings — e.g. one Claude entry on a subscription via the CLI, another on the API for cross-review work.</p>
+<p>The Devin runner drives the <code>devin acp</code> CLI. It reports cost in ACUs (not USD), shown per-run on the Agents tab, and its available models are discovered live — the Config tab populates Devin model dropdowns from the running CLI rather than a static list.</p>
 <h2>Trackers (global)</h2>
 <pre style="background-color:#263238;"><span style="color:#89ddff;">[trackers.linear]
 </span><span style="color:#f07178;">api_key </span><span style="color:#89ddff;">= "</span><span style="color:#c3e88d;">env:LINEAR_API_KEY</span><span style="color:#89ddff;">"

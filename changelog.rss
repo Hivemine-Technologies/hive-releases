@@ -1,4 +1,13 @@
-<?xml version="1.0" encoding="utf-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>hive Changelog</title><link>http://127.0.0.1:7979/hive-releases/changelog</link><description>Changelog information for hive</description><category domain="https://github.com/Hivemine-Technologies/hive-releases">hive Changelog</category><atom:link href="http://127.0.0.1:7979/hive-releases/changelog.rss" rel="self"/><item><title>v0.1.0</title><link>http://127.0.0.1:7979/hive-releases/changelog/v0.1.0</link><category domain="https://github.com/Hivemine-Technologies/hive-releases">hive Changelog</category><guid>http://127.0.0.1:7979/hive-releases/changelog/v0.1.0</guid><content:encoded><![CDATA[<ul>
+<?xml version="1.0" encoding="utf-8"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>hive Changelog</title><link>http://127.0.0.1:7979/hive-releases/changelog</link><description>Changelog information for hive</description><category domain="https://github.com/Hivemine-Technologies/hive-releases">hive Changelog</category><atom:link href="http://127.0.0.1:7979/hive-releases/changelog.rss" rel="self"/><item><title>0.2.0</title><link>http://127.0.0.1:7979/hive-releases/changelog/v0.2.0</link><category domain="https://github.com/Hivemine-Technologies/hive-releases">hive Changelog</category><guid>http://127.0.0.1:7979/hive-releases/changelog/v0.2.0</guid><content:encoded><![CDATA[<h3>Added</h3>
+<ul>
+<li><strong>Devin runner</strong> (<code>devin_acp</code> protocol) — drive the <code>devin acp</code> CLI as an agent backend on any phase. Costs are reported in ACUs (shown per-run on the Agents tab) and available models are discovered live from the running CLI, so the Config tab model dropdowns stay current without a hardcoded list.</li>
+<li>Bumped the Agent Client Protocol (ACP) version, with a shared protocol layer now used by both the Gemini ACP router and the Devin runner.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Config-tab model dropdowns populate from the inherited runner and remain usable before catalog discovery completes.</li>
+</ul>
+]]></content:encoded></item><item><title>v0.1.0</title><link>http://127.0.0.1:7979/hive-releases/changelog/v0.1.0</link><category domain="https://github.com/Hivemine-Technologies/hive-releases">hive Changelog</category><guid>http://127.0.0.1:7979/hive-releases/changelog/v0.1.0</guid><content:encoded><![CDATA[<ul>
 <li>Initial release: story-to-PR pipeline, multi-backend runners, Linear/Jira trackers, crash recovery, cost tracking, Discord notifications, and cross-platform (Linux/macOS/Windows) support.</li>
 </ul>
 ]]></content:encoded></item></channel></rss>

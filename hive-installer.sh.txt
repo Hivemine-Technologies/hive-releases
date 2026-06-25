@@ -24,19 +24,19 @@ has_local 2>/dev/null || alias local=typeset
 set -u
 
 APP_NAME="hive"
-APP_VERSION="0.1.0"
+APP_VERSION="0.2.0"
 if [ -n "${HIVE_DOWNLOAD_URL:-}" ]; then
     ARTIFACT_DOWNLOAD_URLS="$HIVE_DOWNLOAD_URL"
 elif [ -n "${INSTALLER_DOWNLOAD_URL:-}" ]; then
     ARTIFACT_DOWNLOAD_URLS="$INSTALLER_DOWNLOAD_URL"
 elif [ -n "${HIVE_INSTALLER_GHE_BASE_URL:-}" ]; then
     INSTALLER_BASE_URL="$HIVE_INSTALLER_GHE_BASE_URL"
-    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/Hivemine-Technologies/hive/releases/download/v0.1.0"
+    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/Hivemine-Technologies/hive-releases/releases/download/v0.2.0"
 elif [ -n "${HIVE_INSTALLER_GITHUB_BASE_URL:-}" ]; then
     INSTALLER_BASE_URL="$HIVE_INSTALLER_GITHUB_BASE_URL"
-    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/Hivemine-Technologies/hive/releases/download/v0.1.0"
+    ARTIFACT_DOWNLOAD_URLS="${INSTALLER_BASE_URL}/Hivemine-Technologies/hive-releases/releases/download/v0.2.0"
 else
-    ARTIFACT_DOWNLOAD_URLS="https://github.com/Hivemine-Technologies/hive/releases/download/v0.1.0"
+    ARTIFACT_DOWNLOAD_URLS="https://github.com/Hivemine-Technologies/hive-releases/releases/download/v0.2.0"
 fi
 if [ -n "${HIVE_PRINT_VERBOSE:-}" ]; then
     PRINT_VERBOSE="$HIVE_PRINT_VERBOSE"
@@ -66,7 +66,7 @@ fi
 AUTH_TOKEN="${HIVE_GITHUB_TOKEN:-}"
 
 read -r RECEIPT <<EORECEIPT
-{"binaries":["CARGO_DIST_BINS"],"binary_aliases":{},"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"install_layout":"unspecified","install_prefix":"AXO_INSTALL_PREFIX","modify_path":true,"provider":{"source":"cargo-dist","version":"0.31.0"},"source":{"app_name":"hive","name":"hive","owner":"Hivemine-Technologies","release_type":"github"},"version":"0.1.0"}
+{"binaries":["CARGO_DIST_BINS"],"binary_aliases":{},"cdylibs":["CARGO_DIST_DYLIBS"],"cstaticlibs":["CARGO_DIST_STATICLIBS"],"install_layout":"unspecified","install_prefix":"AXO_INSTALL_PREFIX","modify_path":true,"provider":{"source":"cargo-dist","version":"0.31.0"},"source":{"app_name":"hive","name":"hive-releases","owner":"Hivemine-Technologies","release_type":"github"},"version":"0.2.0"}
 EORECEIPT
 
 # Some Linux distributions don't set HOME
@@ -130,10 +130,10 @@ usage() {
     cat <<EOF
 hive-installer.sh
 
-The installer for hive 0.1.0
+The installer for hive 0.2.0
 
 This script detects what platform you're on and fetches an appropriate archive from
-https://github.com/Hivemine-Technologies/hive/releases/download/v0.1.0
+https://github.com/Hivemine-Technologies/hive-releases/releases/download/v0.2.0
 then unpacks the binaries and installs them to
 
     \$CARGO_HOME/bin (or \$HOME/.cargo/bin)
@@ -236,9 +236,23 @@ download_binary_and_run_installer() {
             _arch="aarch64-apple-darwin"
             _zip_ext=".tar.xz"
             _checksum_style="sha256"
-            _checksum_value="d2e4c9959159cf501c34f738f66174ae17b0de28af88b4a0c49d3e0af77cb36d"
+            _checksum_value="2c7e712c6c55100d7d86e3397e9e4403a9d107f640a34f1700284131ad7a95ab"
             _bins="hive"
             _bins_js_array='"hive"'
+            _libs=""
+            _libs_js_array=""
+            _staticlibs=""
+            _staticlibs_js_array=""
+            _updater_name=""
+            _updater_bin=""
+            ;;
+        "hive-x86_64-pc-windows-msvc.zip")
+            _arch="x86_64-pc-windows-msvc"
+            _zip_ext=".zip"
+            _checksum_style="sha256"
+            _checksum_value="6036624714880a4caacf5393eb731fd1d1542f5a6a60faa9568a0ce947011c11"
+            _bins="fake-gemini-acp.exe hive.exe"
+            _bins_js_array='"fake-gemini-acp.exe","hive.exe"'
             _libs=""
             _libs_js_array=""
             _staticlibs=""
@@ -250,7 +264,7 @@ download_binary_and_run_installer() {
             _arch="x86_64-unknown-linux-gnu"
             _zip_ext=".tar.xz"
             _checksum_style="sha256"
-            _checksum_value="1d5d8237df629c8af2652f3c7ea38c78564be8164587fc6d4d2f509ddaffb361"
+            _checksum_value="4c4f4cadf1d905255bff749b07b86775ac062d451d18d35c0e3b7813e77b9381"
             _bins="hive"
             _bins_js_array='"hive"'
             _libs=""
@@ -387,6 +401,9 @@ json_binary_aliases() {
     "aarch64-apple-darwin")
         echo '{}'
         ;;
+    "x86_64-pc-windows-gnu")
+        echo '{}'
+        ;;
     "x86_64-unknown-linux-gnu")
         echo '{}'
         ;;
@@ -402,6 +419,13 @@ aliases_for_binary() {
 
     case "$_arch" in 
     "aarch64-apple-darwin")
+        case "$_bin" in
+        *)
+            echo ""
+            ;;
+        esac
+        ;;
+    "x86_64-pc-windows-gnu")
         case "$_bin" in
         *)
             echo ""
@@ -430,6 +454,27 @@ select_archive_for_arch() {
     case "$_true_arch" in 
         "aarch64-apple-darwin")
             _archive="hive-aarch64-apple-darwin.tar.xz"
+            if [ -n "$_archive" ]; then
+                echo "$_archive"
+                return 0
+            fi
+            ;;
+        "aarch64-pc-windows-msvc")
+            _archive="hive-x86_64-pc-windows-msvc.zip"
+            if [ -n "$_archive" ]; then
+                echo "$_archive"
+                return 0
+            fi
+            ;;
+        "x86_64-pc-windows-gnu")
+            _archive="hive-x86_64-pc-windows-msvc.zip"
+            if [ -n "$_archive" ]; then
+                echo "$_archive"
+                return 0
+            fi
+            ;;
+        "x86_64-pc-windows-msvc")
+            _archive="hive-x86_64-pc-windows-msvc.zip"
             if [ -n "$_archive" ]; then
                 echo "$_archive"
                 return 0
